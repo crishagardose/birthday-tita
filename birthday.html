@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday App for Tita ✨</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    body { 
+      min-height: 100vh; 
+      overflow: hidden; 
+      background: linear-gradient(to bottom right, #ffe4ec, #fff0f6, #fff9e6); 
+    }
+
+    #app-container {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Music Control Button */
+    #music-control {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.8);
+      border: 2px solid #f472b6;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .bg-animation-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .floating-item {
+      position: absolute;
+      bottom: -100px;
+      font-size: 2rem;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .page {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100vh;
+      display: none;
+      justify-content: flex-start;
+      align-items: center;
+      flex-direction: column;
+      padding: 40px 20px;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+      overflow-y: auto; 
+    }
+
+    #cake-page-style {
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .page.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 { font-size: 3.5rem; margin-bottom: 10px; background: linear-gradient(to right, #f472b6, #db2777, #d4af37); -webkit-background-clip: text; color: transparent; }
+    h2 { font-size: 2.2rem; color: #db2777; margin-bottom: 20px; }
+
+    button {
+      padding: 15px 40px; font-size: 1.2rem; color: white;
+      background: linear-gradient(to right, #f472b6, #ec4899);
+      border: none; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 5px 15px rgba(236, 72, 153, 0.3);
+      transition: all 0.3s ease;
+      margin-top: 40px;
+      margin-bottom: 40px;
+      z-index: 100;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    button:hover { transform: scale(1.05); background: linear-gradient(to right, #ec4899, #db2777); }
+
+    .cake-wrapper {
+      position: relative;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 60px; 
+    }
+
+    .cake-img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 20px;
+      z-index: 1;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.15));
+      border: 5px solid white;
+    }
+
+    .candles {
+      position: absolute;
+      top: -55px; 
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .candles span {
+      font-size: 3.5rem;
+      animation: flicker 0.6s infinite alternate ease-in-out;
+      filter: drop-shadow(0 0 12px #ffd700);
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-3deg); opacity: 0.8; }
+      100% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+    }
+
+    .card-grid, .photo-grid, .video-grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+      gap: 30px; 
+      width: 100%; 
+      max-width: 1000px; 
+      margin-top: 20px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .card {
+      background: white; border-radius: 15px; padding: 20px;
+      border: 2px solid #fbcfe8; cursor: pointer;
+      transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      position: relative;
+      z-index: 20;
+    }
+    .card:hover { border-color: #f472b6; transform: translateY(-5px); }
+    .card p { display: none; margin-top: 10px; color: #444; line-height: 1.4; }
+    .card.show-message p { display: block; }
+
+    .photo { 
+      background: white; 
+      padding: 15px 15px 40px 15px; 
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      border: 1px solid #ddd;
+      transition: transform 0.3s ease;
+    }
+    .photo:hover { transform: scale(1.05) rotate(0deg) !important; z-index: 5; }
+    .photo img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border: 1px solid #eee; }
+    .caption { margin-top: 15px; font-family: 'Brush Script MT', cursive; font-size: 1.4rem; color: #555; }
+    .photo:nth-child(odd) { transform: rotate(-3deg); }
+    .photo:nth-child(even) { transform: rotate(3deg); }
+    .photo:nth-child(3n) { transform: rotate(1.5deg); }
+
+    video { border-radius: 15px; width: 100%; height: 200px; background: black; }
+  </style>
+</head>
+<body>
+
+  <button id="music-control" onclick="toggleMusic()">🎵</button>
+
+  <div class="bg-animation-container" id="bg-layer"></div>
+
+  <div id="app-container"></div>
+
+  <script>
+    const appContainer = document.getElementById('app-container');
+    const bgLayer = document.getElementById('bg-layer');
+    let currentPage = 0;
+    
+    // UPDATED: Now looks for 'birthday-bgm.mp3' in your folder
+    const backgroundMusic = new Audio('birthday-bgm.mp3');
+    backgroundMusic.loop = true;
+    backgroundMusic.volume = 0.4; 
+    backgroundMusic.preload = 'auto'; // Helps with lagging
+
+    function toggleMusic() {
+      const btn = document.getElementById('music-control');
+      if (backgroundMusic.paused) {
+        backgroundMusic.play();
+        btn.innerText = '🎵';
+      } else {
+        backgroundMusic.pause();
+        btn.innerText = '🔇';
+      }
+    }
+
+    // Create Background Decorations
+    function createDecoration() {
+      const items = ['🎈', '🌸', '✨', '🌷', '💖', '🌼'];
+      const decoration = document.createElement('div');
+      decoration.className = 'floating-item';
+      decoration.innerText = items[Math.floor(Math.random() * items.length)];
+      
+      decoration.style.left = Math.random() * 100 + 'vw';
+      decoration.style.animationDuration = (Math.random() * 3 + 5) + 's';
+      decoration.style.opacity = Math.random();
+      decoration.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+      
+      bgLayer.appendChild(decoration);
+      
+      setTimeout(() => {
+        decoration.remove();
+      }, 8000);
+    }
+
+    setInterval(createDecoration, 400);
+
+    function renderPage(index) {
+      appContainer.innerHTML = '';
+      const pageElement = pages[index]();
+      pageElement.classList.add('page', 'active');
+      if(index === 1) pageElement.id = 'cake-page-style';
+      appContainer.appendChild(pageElement);
+    }
+
+    function nextPage(callerId) {
+      const validCallers = ['startBtn', 'blowBtn', 'nextMemoriesBtn', 'nextSurpriseBtn', 'finalGreetingBtn'];
+      if (!validCallers.includes(callerId)) return;
+
+      if(currentPage < pages.length - 1) {
+        currentPage++;
+        renderPage(currentPage);
+      }
+    }
+
+    function welcomePage() {
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <div style="font-size: 5rem; margin-top: 50px;">🎁</div>
+        <h1>Happy Birthday!</h1>
+        <p style="font-size: 1.2rem; color: #db2777;">A special surprise for the most beautiful soul ✨</p>
+        <button id="startBtn">Open Your Gift ✨</button>
+      `;
+      div.querySelector('#startBtn').onclick = (e) => {
+        e.stopPropagation();
+        backgroundMusic.play().catch(() => {
+            console.log("Music needs user interaction to start.");
+        });
+        nextPage('startBtn');
+      };
+      return div;
+    }
+
+    function cakePage() {
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <h2 style="margin-bottom: 10px;">Make a Wish! 🎂</h2>
+        <div class="cake-wrapper">
+          <div class="candles" id="candle-box">
+            <span>🕯️</span><span>🕯️</span><span>🕯️</span>
+          </div>
+          <img src="https://images.unsplash.com/photo-1694043325785-d841a964257f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiaXJ0aGRheSUyMGNha2UlMjBjYW5kbGVzJTIwcGlua3xlbnwxfHx8fDE3NzA4Njg4MDZ8MA&ixlib=rb-4.1.0&q=80&w=1080" class="cake-img">
+        </div>
+        <button id="blowBtn" style="margin-top: 20px;">Blow the Candles 🌬️</button>
+      `;
+      div.querySelector('#blowBtn').onclick = function(e) {
+        e.stopPropagation();
+        document.getElementById('candle-box').style.opacity = '0';
+        document.getElementById('candle-box').style.transition = 'opacity 0.8s ease';
+        this.textContent = "Wish Made! ✨";
+        this.disabled = true;
+        setTimeout(() => nextPage('blowBtn'), 1500);
+      };
+      return div;
+    }
+
+    function messagesPage() {
+      const div = document.createElement('div');
+      div.innerHTML = `<h2>Heartfelt Messages 💌</h2>`;
+      const grid = document.createElement('div');
+      grid.className = 'card-grid';
+      
+      const texts = [
+        "Your hard work and dedication to everything you do never go unnoticed—you're an inspiration! 💪✨",
+        "You bring so much joy into everyone’s life!",
+        "May your year be filled with endless happiness!",
+        "Your kindness inspires everyone around you!",
+        "Wishing you a year as beautiful as you are!",
+        "You are loved more than words can say!",
+        "Enjoy your special day to the fullest!",
+        "To the woman who does it all with a smile!",
+        "May today be the start of your best chapter yet!"
+      ];
+      
+      texts.forEach((txt, i) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3 style="color:#ec4899;">Note ${i+1}</h3><p>${txt}</p>`;
+        
+        card.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          card.classList.toggle('show-message');
+        };
+        grid.appendChild(card);
+      });
+      
+      div.appendChild(grid);
+      
+      const btn = document.createElement('button');
+      btn.id = "nextMemoriesBtn";
+      btn.textContent = "See Memories 📸";
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        nextPage('nextMemoriesBtn');
+      };
+      div.appendChild(btn);
+      
+      return div;
+    }
+
+    function photosPage() {
+      const div = document.createElement('div');
+      div.innerHTML = `<h2>Memory Lane 📸</h2><p style="color:#db2777; margin-bottom:20px;">Every moment with you is a treasure.</p>`;
+      const grid = document.createElement('div');
+      grid.className = 'photo-grid';
+      const album = [
+        { src: '1.jpg', cap: 'Sweetest Smile' },
+        { src: '2.jpg', cap: 'Beautiful Moments' },
+        { src: '3.jpg', cap: 'Radiant Joy' },
+        { src: '4.jpg', cap: 'Best Times' },
+        { src: '5.jpg', cap: 'Celebrate Life' },
+        { src: '6.jpg', cap: 'Kind Heart' },
+        { src: '7.jpg', cap: 'Magic Memories' },
+        { src: '8.jpg', cap: 'Simply Stunning' },
+        { src: '9.jpg', cap: 'Our Queen' }
+      ];
+      album.forEach((item) => {
+        const p = document.createElement('div');
+        p.className = 'photo';
+        p.innerHTML = `<img src="${item.src}" onerror="this.src='https://via.placeholder.com/400?text=Photo+Missing'"><div class="caption">${item.cap}</div>`;
+        grid.appendChild(p);
+      });
+      div.appendChild(grid);
+      const btn = document.createElement('button');
+      btn.id = "nextSurpriseBtn";
+      btn.textContent = "Next Surprise 🎬";
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        nextPage('nextSurpriseBtn');
+      };
+      div.appendChild(btn);
+      return div;
+    }
+
+    function videosPage() {
+      const div = document.createElement('div');
+      div.innerHTML = `<h2>Funny Moments 🎬</h2>`;
+      const grid = document.createElement('div');
+      grid.className = 'video-grid';
+      
+      const vids = ['vid1 (1).mp4', 'vid1 (2).mp4', 'vid1 (3).mp4'];
+      
+      vids.forEach(src => {
+        const videoWrapper = document.createElement('div');
+        videoWrapper.innerHTML = `
+          <video controls>
+            <source src="${src}" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        `;
+        const videoElement = videoWrapper.querySelector('video');
+        videoElement.onplay = () => { 
+          backgroundMusic.pause(); 
+          document.getElementById('music-control').innerText = '🔇'; 
+        };
+        grid.appendChild(videoWrapper);
+      });
+
+      div.appendChild(grid);
+      const btn = document.createElement('button');
+      btn.id = "finalGreetingBtn";
+      btn.textContent = "Final Greeting 👑";
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        nextPage('finalGreetingBtn');
+      };
+      div.appendChild(btn);
+      return div;
+    }
+
+    function finalPage() {
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <div style="font-size: 6rem; margin-top:50px;">🎉</div>
+        <h1>Happy Birthday!</h1>
+        <h2 style="font-size: 2.5rem; line-height: 1.2;">To the most pretty nilalang sa sanlibutan! 👑</h2>
+        <p style="margin-top: 20px; font-size: 1.2rem; color: #db2777; padding-bottom: 50px;">May all your dreams come true today and always. ✨🌸</p>
+      `;
+      return div;
+    }
+
+    const pages = [welcomePage, cakePage, messagesPage, photosPage, videosPage, finalPage];
+    renderPage(0);
+  </script>
+</body>
+</html>
